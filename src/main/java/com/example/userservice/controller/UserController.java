@@ -1,9 +1,6 @@
 package com.example.userservice.controller;
 
-import com.example.userservice.dto.PaymentCardResponseDTO;
-import com.example.userservice.dto.UserRequestDTO;
-import com.example.userservice.dto.UserResponseDTO;
-import com.example.userservice.dto.UserWithCardsResponseDTO;
+import com.example.userservice.dto.*;
 import com.example.userservice.service.UserService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
@@ -112,8 +109,8 @@ public class UserController {
   @GetMapping("/{userId}/cards")
   public ResponseEntity<List<PaymentCardResponseDTO>> getUserCards(
       @PathVariable @Positive(message = "User ID must be positive") Long userId) {
-    List<PaymentCardResponseDTO> cards = userService.getUserCards(userId);
-    return ResponseEntity.ok(cards);
+    PaymentCardListDTO cardList = userService.getUserCards(userId);
+    return ResponseEntity.ok(cardList.getCards());
   }
 
   @DeleteMapping("/{id}")
