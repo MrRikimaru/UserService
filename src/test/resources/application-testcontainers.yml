@@ -4,9 +4,9 @@ spring:
       on-profile: testcontainers
 
   datasource:
-    url: jdbc:tc:postgresql:15-alpine:///testdb
-    username: testuser
-    password: testpassword
+    url: ${TC_DATASOURCE_URL}
+    username: ${TC_DATASOURCE_USERNAME}
+    password: ${TC_DATASOURCE_PASSWORD}
     driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
 
   data:

@@ -14,6 +14,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.example.userservice.dto.PaymentCardListDTO;
 import com.example.userservice.dto.PaymentCardResponseDTO;
 import com.example.userservice.dto.UserRequestDTO;
 import com.example.userservice.dto.UserResponseDTO;
@@ -457,11 +458,13 @@ class UserServiceTest {
     when(paymentCardMapper.toDTO(card2)).thenReturn(cardDTO2);
 
     // Act
-    List<PaymentCardResponseDTO> result = userService.getUserCards(userId);
+    PaymentCardListDTO result = userService.getUserCards(userId);
+    List<PaymentCardResponseDTO> cards = result.getCards();
 
     // Assert
     assertNotNull(result);
-    assertEquals(2, result.size());
+    assertNotNull(cards);
+    assertEquals(2, cards.size());
     verify(userRepository).existsById(userId);
     verify(paymentCardRepository).findByUserId(userId);
     verify(paymentCardMapper, times(2)).toDTO(any(PaymentCard.class));
@@ -476,44 +479,6 @@ class UserServiceTest {
     // Act & Assert
     assertThrows(UserNotFoundException.class, () -> userService.getUserCards(userId));
     verify(paymentCardRepository, never()).findByUserId(anyLong());
-  }
-
-  @Test
-  void getUserByEmail_ShouldReturnUser_WhenEmailExists() {
-    // Arrange
-    String email = "test@example.com";
-    User user = new User();
-    user.setId(1L);
-    user.setEmail(email);
-    UserResponseDTO responseDTO = new UserResponseDTO();
-    responseDTO.setId(1L);
-    responseDTO.setEmail(email);
-
-    when(userRepository.findByEmail(email)).thenReturn(Optional.of(user));
-    when(userMapper.toDTO(user)).thenReturn(responseDTO);
-
-    // Act
-    Optional<UserResponseDTO> result = userService.getUserByEmail(email);
-
-    // Assert
-    assertTrue(result.isPresent());
-    assertEquals(email, result.get().getEmail());
-    verify(userRepository).findByEmail(email);
-  }
-
-  @Test
-  void getUserByEmail_ShouldReturnEmpty_WhenEmailNotExists() {
-    // Arrange
-    String email = "nonexistent@example.com";
-    when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
-
-    // Act
-    Optional<UserResponseDTO> result = userService.getUserByEmail(email);
-
-    // Assert
-    assertTrue(result.isEmpty());
-    verify(userRepository).findByEmail(email);
-    verify(userMapper, never()).toDTO(any(User.class));
   }
 
   @Test

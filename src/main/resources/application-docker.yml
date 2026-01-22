@@ -3,31 +3,19 @@ spring:
     activate:
       on-profile: docker
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://user-postgres:5432/userservice}
-    username: ${SPRING_DATASOURCE_USERNAME:postgres}
-    password: ${SPRING_DATASOURCE_PASSWORD:root}
+    url: ${DOCKER_DATASOURCE_URL}
+    username: ${DOCKER_DATASOURCE_USERNAME}
+    password: ${DOCKER_DATASOURCE_PASSWORD}
     driver-class-name: org.postgresql.Driver
     hikari:
       connection-timeout: 60000
       maximum-pool-size: 5
-  jpa:
-    hibernate:
-      ddl-auto: validate
-    show-sql: false
-    properties:
-      hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
-        format_sql: true
-  liquibase:
-    change-log: classpath:db/changelog/db.changelog-master.yaml
-    enabled: true
-    default-schema: public
   data:
     redis:
-      host: ${SPRING_REDIS_HOST:microservice-redis}
-      port: ${SPRING_REDIS_PORT:6379}
-      password: ${SPRING_REDIS_PASSWORD:redispassword123}
-      database: 0
+      host: ${DOCKER_REDIS_HOST}
+      port: ${DOCKER_REDIS_PORT}
+      password: ${DOCKER_REDIS_PASSWORD}
+      database: 1
       timeout: 10000ms
       lettuce:
         pool:
@@ -41,23 +29,3 @@ spring:
       cache-null-values: false
       use-key-prefix: true
       key-prefix: "user-service:"
-
-server:
-  port: ${SERVER_PORT:8082}
-
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info,metrics
-  endpoint:
-    health:
-      show-details: always
-      show-components: always
-
-logging:
-  level:
-    com.example.userservice: INFO
-    org.hibernate.SQL: WARN
-    com.zaxxer.hikari: DEBUG
-    org.springframework.data.redis: DEBUG

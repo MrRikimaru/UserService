@@ -1,9 +1,6 @@
 package com.example.userservice.service;
 
-import com.example.userservice.dto.PaymentCardResponseDTO;
-import com.example.userservice.dto.UserRequestDTO;
-import com.example.userservice.dto.UserResponseDTO;
-import com.example.userservice.dto.UserWithCardsResponseDTO;
+import com.example.userservice.dto.*;
 import com.example.userservice.entity.PaymentCard;
 import com.example.userservice.entity.User;
 import com.example.userservice.exception.DuplicateEmailException;
@@ -16,7 +13,6 @@ import com.example.userservice.specification.UserSpecifications;
 import jakarta.transaction.Transactional;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
@@ -185,17 +181,15 @@ public class UserService {
   }
 
   @Cacheable(value = "userCards", key = "#userId")
-  public List<PaymentCardResponseDTO> getUserCards(Long userId) {
+  public PaymentCardListDTO getUserCards(Long userId) {
     if (!userRepository.existsById(userId)) {
       throw new UserNotFoundException(USER_NOT_FOUND_MESSAGE + userId);
     }
 
     List<PaymentCard> cards = paymentCardRepository.findByUserId(userId);
-    return cards.stream().map(paymentCardMapper::toDTO).toList();
-  }
+    List<PaymentCardResponseDTO> cardDTOs = cards.stream().map(paymentCardMapper::toDTO).toList();
 
-  public Optional<UserResponseDTO> getUserByEmail(String email) {
-    return userRepository.findByEmail(email).map(userMapper::toDTO);
+    return new PaymentCardListDTO(cardDTOs);
   }
 
   @Transactional

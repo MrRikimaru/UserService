@@ -3,69 +3,54 @@ services:
     build: .
     container_name: user-service
     ports:
-      - "8080:8080"
+      - "8082:8082"
+    env_file:
+      - .env
     environment:
-      - SPRING_PROFILES_ACTIVE=docker
-      - DB_HOST=postgres
-      - DB_PORT=5432
-      - DB_NAME=userservice
-      - DB_USERNAME=postgres
-      - DB_PASSWORD=root
-      - REDIS_HOST=redis
-      - REDIS_PORT=6379
-      - REDIS_PASSWORD=redispassword123
+      - SPRING_PROFILES_ACTIVE=${DC_PROFILES_ACTIVE}
+      - SPRING_DATASOURCE_URL=${DC_DATASOURCE_URL}
+      - SPRING_DATASOURCE_USERNAME=${DC_DATASOURCE_USERNAME}
+      - SPRING_DATASOURCE_PASSWORD=${DC_DATASOURCE_PASSWORD}
+      - SPRING_REDIS_HOST=${DC_REDIS_HOST}
+      - SPRING_REDIS_PORT=${DC_REDIS_PORT}
+      - SPRING_REDIS_PASSWORD=${DC_REDIS_PASSWORD}
     depends_on:
       postgres:
         condition: service_healthy
-      redis:
-        condition: service_healthy
+    networks:
+      - microservices-network
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:8080/actuator/health || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 5
       start_period: 80s
-    networks:
-      - user-service-network
 
   postgres:
     image: postgres:15-alpine
-    container_name: postgres-db
+    container_name: user-postgres-db
+    env_file:
+      - .env
     environment:
-      - POSTGRES_DB=userservice
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=root
-    ports:
-      - "5432:5432"
+      - POSTGRES_DB=${DC_POSTGRES_DB}
+      - POSTGRES_USER=${DC_POSTGRES_USER}
+      - POSTGRES_PASSWORD=${DC_POSTGRES_PASSWORD}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - user_postgres_data:/var/lib/postgresql/data
       - ./db/changelog:/docker-entrypoint-initdb.d
+    networks:
+      - microservices-network
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 30s
-    networks:
-      - user-service-network
-
-  redis:
-    image: redis:7-alpine
-    container_name: redis-cache
-    command: redis-server --requirepass redispassword123
-    ports:
-      - "6379:6379"
-    healthcheck:
-      test: ["CMD", "redis-cli", "-a", "redispassword123", "ping"]
-      interval: 10s
-      timeout: 3s
-      retries: 5
-    networks:
-      - user-service-network
 
 volumes:
-  postgres_data:
+  user_postgres_data:
 
 networks:
-  user-service-network:
-    driver: bridge
+  microservices-network:
+    external: true
+    name: microservices-network

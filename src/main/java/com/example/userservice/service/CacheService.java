@@ -108,7 +108,6 @@ public class CacheService {
 
       for (String key : allKeys) {
         log.debug("Analyzing key: {}", key);
-        // Проверяем по частям
         if (key.contains("::users::") || key.contains(":users::")) {
           if (!key.contains("usersWithCards")) {
             userKeys.add(key);
