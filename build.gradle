@@ -144,7 +144,6 @@ jacocoTestCoverageVerification {
 	}
 }
 
-// SonarQube configuration
 sonarqube {
 	properties {
 		property "sonar.projectKey", "MrRikimaru_UserService"
